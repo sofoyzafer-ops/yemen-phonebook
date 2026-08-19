@@ -1,0 +1,23 @@
+{
+  "name": "دليل يمني - كاشف الأرقام",
+  "short_name": "دليل يمني",
+  "description": "تطبيق دليل هواتف يمني شامل - كاشف الأرقام الذكي",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a5fb4",
+  "theme_color": "#1a5fb4",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "lang": "ar"
+}

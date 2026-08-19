@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a5fb4">
+    <title>دليل يمني - كاشف الأرقام الذكي</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a5fb4;
+            --primary-dark: #104a8e;
+            --secondary: #26a269;
+            --danger: #e01b24;
+            --warning: #ff7800;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #1c1c1c;
+            --text-light: #5e5e5e;
+            --border: #e0e0e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --radius: 16px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 24px 20px 60px;
+            text-align: center;
+            position: relative;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 4px 20px rgba(26,95,180,0.3);
+        }
+        .header h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 4px; }
+        .header p { font-size: 0.95rem; opacity: 0.9; font-weight: 600; }
+        .header-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            opacity: 0.95;
+        }
+        .search-container {
+            margin: -35px 16px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        .search-box {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            padding: 4px 16px;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .search-box:focus-within { border-color: var(--primary); }
+        .search-box i { color: var(--text-light); font-size: 1.1rem; margin-left: 10px; }
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 14px 0;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            background: transparent;
+            color: var(--text);
+        }
+        .search-box input::placeholder { color: #aaa; }
+        .search-box .clear-btn {
+            background: #eee;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            padding: 0 16px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .filter-tabs::-webkit-scrollbar { display: none; }
+        .filter-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 16px;
+            border: 2px solid var(--border);
+            background: var(--card);
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(26,95,180,0.25);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 0 16px;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px 8px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+        .stat-card:active { transform: scale(0.97); }
+        .stat-card .number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+        .stat-card .label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+        .networks-row {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .networks-row::-webkit-scrollbar { display: none; }
+        .net-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .net-badge.yemen-mobile { background: #e8f4fd; color: #1a5fb4; }
+        .net-badge.sabafon { background: #fff3e0; color: #e65100; }
+        .net-badge.mtn { background: #e8f5e9; color: #2e7d32; }
+        .net-badge.you { background: #f3e5f5; color: #7b1fa2; }
+        .net-badge.active { border-color: currentColor; transform: scale(1.05); }
+        .net-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .results-section {
+            padding: 0 16px 100px;
+        }
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .contact-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border-right: 4px solid transparent;
+        }
+        .contact-card:active { transform: scale(0.98); }
+        .contact-card.yemen-mobile { border-right-color: #1a5fb4; }
+        .contact-card.sabafon { border-right-color: #ff7800; }
+        .contact-card.mtn { border-right-color: #26a269; }
+        .contact-card.you { border-right-color: #9c27b0; }
+        .contact-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: white;
+            flex-shrink: 0;
+        }
+        .contact-avatar.yemen-mobile { background: linear-gradient(135deg, #42a5f5, #1a5fb4); }
+        .contact-avatar.sabafon { background: linear-gradient(135deg, #ffb74d, #ff7800); }
+        .contact-avatar.mtn { background: linear-gradient(135deg, #66bb6a, #26a269); }
+        .contact-avatar.you { background: linear-gradient(135deg, #ba68c8, #7b1fa2); }
+        .contact-info { flex: 1; min-width: 0; }
+        .contact-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .contact-number {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 600;
+            direction: ltr;
+            text-align: right;
+            font-family: 'Cairo', sans-serif;
+        }
+        .contact-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn.call { background: #e8f5e9; color: var(--secondary); }
+        .action-btn.whatsapp { background: #e8f5e9; color: #25d366; }
+        .action-btn:active { transform: scale(0.9); }
+        .network-tag {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+            margin-top: 4px;
+            display: inline-block;
+        }
+        .network-tag.yemen-mobile { background: #e8f4fd; color: #1a5fb4; }
+        .network-tag.sabafon { background: #fff3e0; color: #e65100; }
+        .network-tag.mtn { background: #e8f5e9; color: #2e7d32; }
+        .network-tag.you { background: #f3e5f5; color: #7b1fa2; }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-light);
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+        .empty-state h3 { font-size: 1.1rem; margin-bottom: 6px; }
+        .empty-state p { font-size: 0.85rem; }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            border-radius: 20px 20px 0 0;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 16px;
+            border: none;
+            background: none;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-item i { font-size: 1.3rem; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item:active { transform: scale(0.9); }
+        .fab {
+            position: fixed;
+            bottom: 85px;
+            left: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), #1b8a4c);
+            color: white;
+            border: none;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 16px rgba(38,162,105,0.4);
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .fab:active { transform: scale(0.9); }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: var(--card);
+            width: 100%;
+            max-height: 85vh;
+            border-radius: 24px 24px 0 0;
+            padding: 24px 20px 30px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 { font-size: 1.2rem; font-weight: 800; }
+        .modal-close {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #f0f0f0;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-light);
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+        .btn-secondary {
+            width: 100%;
+            padding: 14px;
+            background: #f0f0f0;
+            color: var(--text);
+            border: none;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .import-area {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .import-area:active { background: #f8f9fa; }
+        .import-area i { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+        .import-area h3 { font-size: 1rem; margin-bottom: 4px; }
+        .import-area p { font-size: 0.8rem; color: var(--text-light); }
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--text);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            z-index: 300;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.9);
+            z-index: 400;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .loading-overlay.active { display: flex; }
+        .spinner {
+            width: 48px; height: 48px;
+            border: 4px solid #e0e0e0;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        ::-webkit-scrollbar { width: 0; height: 0; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-icon">📱</div>
+        <h1>دليل يمني</h1>
+        <p>كاشف الأرقام الذكي</p>
+    </header>
+
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الرقم..." autocomplete="off">
+            <button class="clear-btn" id="clearBtn" onclick="clearSearch()">×</button>
+        </div>
+    </div>
+
+    <div class="filter-tabs">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">الكل</button>
+        <button class="filter-btn" data-filter="name" onclick="setFilter('name')">بالاسم</button>
+        <button class="filter-btn" data-filter="number" onclick="setFilter('number')">بالرقم</button>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="number" id="statTotal">0</div>
+            <div class="label">إجمالي الأرقام</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="statResults">0</div>
+            <div class="label">نتائج البحث</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="statNetworks">4</div>
+            <div class="label">الشبكات</div>
+        </div>
+    </div>
+
+    <div class="networks-row" id="networkFilters">
+        <div class="net-badge yemen-mobile active" data-net="yemen-mobile" onclick="toggleNetwork('yemen-mobile')">
+            <span class="dot"></span> يمن موبايل
+        </div>
+        <div class="net-badge sabafon active" data-net="sabafon" onclick="toggleNetwork('sabafon')">
+            <span class="dot"></span> سبأفون
+        </div>
+        <div class="net-badge mtn active" data-net="mtn" onclick="toggleNetwork('mtn')">
+            <span class="dot"></span> MTN
+        </div>
+        <div class="net-badge you active" data-net="you" onclick="toggleNetwork('you')">
+            <span class="dot"></span> YOU
+        </div>
+    </div>
+
+    <div class="results-section" id="resultsSection">
+        <div class="section-title"><i class="fas fa-list"></i> جهات الاتصال</div>
+        <div id="contactsList"></div>
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+        <i class="fas fa-search"></i>
+        <h3>لا توجد نتائج</h3>
+        <p>جرب البحث بكلمات أو أرقام مختلفة</p>
+    </div>
+
+    <button class="fab" onclick="openAddModal()" title="إضافة رقم"><i class="fas fa-plus"></i></button>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="showTab('home')">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+        </button>
+        <button class="nav-item" onclick="openImportModal()">
+            <i class="fas fa-file-import"></i>
+            <span>استيراد</span>
+        </button>
+        <button class="nav-item" onclick="exportData()">
+            <i class="fas fa-file-export"></i>
+            <span>تصدير</span>
+        </button>
+        <button class="nav-item" onclick="showTab('about')">
+            <i class="fas fa-info-circle"></i>
+            <span>حول</span>
+        </button>
+    </nav>
+
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة رقم جديد</h2>
+                <button class="modal-close" onclick="closeModal('addModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="addName" placeholder="مثال: أحمد علي">
+            </div>
+            <div class="form-group">
+                <label>رقم الهاتف</label>
+                <input type="tel" id="addNumber" placeholder="مثال: 771234567" dir="ltr">
+            </div>
+            <div class="form-group">
+                <label>الشبكة (تلقائي)</label>
+                <select id="addNetwork">
+                    <option value="auto">كشف تلقائي</option>
+                    <option value="yemen-mobile">يمن موبايل</option>
+                    <option value="sabafon">سبأفون</option>
+                    <option value="mtn">MTN</option>
+                    <option value="you">YOU</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="saveContact()">حفظ الرقم</button>
+            <button class="btn-secondary" onclick="closeModal('addModal')">إلغاء</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>استيراد البيانات</h2>
+                <button class="modal-close" onclick="closeModal('importModal')">×</button>
+            </div>
+            <div class="import-area" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>اختر ملف CSV أو VCF</h3>
+                <p>انقر لاختيار الملف من جهازك</p>
+            </div>
+            <input type="file" id="fileInput" accept=".csv,.vcf,.txt" style="display:none;" onchange="handleFileImport(event)">
+            <div class="form-group">
+                <label>أو ألصق البيانات هنا (CSV)</label>
+                <textarea id="pasteData" rows="6" style="width:100%;padding:12px;border:2px solid var(--border);border-radius:12px;font-family:'Cairo',sans-serif;font-size:0.9rem;resize:none;" placeholder="الاسم,الرقم&#10;أحمد,771234567&#10;محمد,701234567"></textarea>
+            </div>
+            <button class="btn-primary" onclick="importFromText()">استيراد من النص</button>
+            <button class="btn-secondary" onclick="loadSampleData()">تحميل بيانات تجريبية</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="aboutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>حول التطبيق</h2>
+                <button class="modal-close" onclick="closeModal('aboutModal')">×</button>
+            </div>
+            <div style="text-align:center;padding:20px 0;">
+                <div style="font-size:3rem;margin-bottom:10px;">🇾🇪</div>
+                <h3 style="margin-bottom:8px;">دليل يمني - كاشف الأرقام</h3>
+                <p style="color:var(--text-light);font-size:0.9rem;margin-bottom:20px;">تطبيق دليل هواتف يمني شامل</p>
+                <div style="background:#f8f9fa;border-radius:12px;padding:16px;text-align:right;margin-bottom:16px;">
+                    <p style="font-size:0.85rem;margin-bottom:8px;"><strong>المميزات:</strong></p>
+                    <ul style="font-size:0.8rem;color:var(--text-light);padding-right:16px;line-height:2;">
+                        <li>بحث ذكي بالاسم والرقم</li>
+                        <li>كشف تلقائي لشبكات الهاتف</li>
+                        <li>استيراد وتصدير CSV/VCF</li>
+                        <li>يعمل بدون إنترنت</li>
+                        <li>تصميم عصري وسريع</li>
+                    </ul>
+                </div>
+                <p style="font-size:0.75rem;color:#999;">الإصدار 1.0</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <p style="font-weight:700;color:var(--text-light);">جاري التحميل...</p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
